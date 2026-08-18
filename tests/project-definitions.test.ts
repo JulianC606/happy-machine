@@ -238,6 +238,36 @@ states:
   });
 });
 
+describe("agent runtime", () => {
+  it("defaults to codex when runtime is omitted", async () => {
+    const setup = await fixture(validProject, validWorkflow);
+    const definition = await loader.load(setup.workflowPath, setup.root);
+    expect(definition.agents.worker.runtime).toBe("codex");
+  });
+
+  it("accepts an explicit claude-code runtime", async () => {
+    const project = validProject.replace(
+      "    model: test-model",
+      "    model: test-model\n    runtime: claude-code",
+    );
+    const setup = await fixture(project, validWorkflow);
+    const definition = await loader.load(setup.workflowPath, setup.root);
+    expect(definition.agents.worker.runtime).toBe("claude-code");
+  });
+
+  it("rejects an unknown runtime value", async () => {
+    const project = validProject.replace(
+      "    model: test-model",
+      "    model: test-model\n    runtime: chatgpt",
+    );
+    await rejection(
+      project,
+      validWorkflow,
+      /project\.agents\.worker\.runtime must be "codex" or "claude-code"/,
+    );
+  });
+});
+
 describe("workflow graph", () => {
   const workflow = (initial: string, states: string) => `version: 1
 id: graph

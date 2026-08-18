@@ -73,9 +73,17 @@ export function createProcessEntryPoint(): (
         const input = createInterface({
           input: process.stdin,
           output: process.stdout,
+          terminal: false,
         });
         try {
-          return (await input.question(message)).trim().toLowerCase() === "y";
+          const closedWithoutAnswer = new Promise<string>((resolve) => {
+            input.once("close", () => resolve(""));
+          });
+          const answer = await Promise.race([
+            input.question(message),
+            closedWithoutAnswer,
+          ]);
+          return answer.trim().toLowerCase() === "y";
         } catch {
           return false;
         } finally {

@@ -101,11 +101,21 @@ Runs can branch, cycle, retry failed attempts, execute parallel tasks, detach, r
 
 ## Current integrations and direction
 
-Happy Machine v1 uses Orca as its executor and Codex as its agent runtime. They are the first integrations, not intended to be permanent product limits.
+Happy Machine v1 uses Orca as its executor, launching either Codex (default) or Claude Code as an agent's runtime. They are the first integrations, not intended to be permanent product limits.
 
 Agent selection is already project-local. `happy-machine.yaml` registers named agent profiles with an instruction file and a default model. Every normal state and parallel task selects one registered agent and may override its model, so two states in the same workflow can run with different agent instructions and model identifiers.
 
-The planned configuration model will also make the executor selectable per project and add a runtime—such as Codex, Claude Code, or OpenCode—to each agent profile. A state will select that profile and may still override its default model. Runtime selection is a future direction and is not implemented yet; the current closed schema accepts only Orca and the current adapter launches Codex.
+Each agent profile may also declare a `runtime`, either `codex` (the default) or `claude-code`:
+
+```yaml
+agents:
+  writer:
+    instructions: agents/writer.md
+    model: model-id
+    runtime: claude-code # optional; "codex" | "claude-code"; default: codex
+```
+
+The executor is still Orca-only in v1; `runtime` only selects which CLI Orca launches inside its managed terminal for that agent's tasks — `codex` or `claude`. There is no per-state or per-task runtime override; it is fixed per agent profile. Adding further runtimes (such as OpenCode) or making the executor itself selectable per project remain future directions.
 
 ## Getting started
 
@@ -114,10 +124,14 @@ The planned configuration model will also make the executor selectable per proje
 - Node.js 22.18 or newer.
 - npm.
 - The Orca CLI available as `orca`, or its path set through `ORCA_CLI_COMMAND`.
-- Codex installed and configured in the environment where Orca opens terminals.
+- Codex and/or Claude Code installed and configured in the environment where Orca opens terminals, matching the runtimes your agent profiles use.
 - Git when using `workspace.mode: worktree`.
 
-The current Orca adapter launches the plain `codex` command. Although Happy Machine resolves and snapshots each state's agent and model, this adapter does not yet pass the resolved model to Codex. Effective model, permission, and sandbox behavior therefore come from your local Codex configuration. Other executors and agent runtimes are planned, not currently supported.
+The Orca adapter launches either the plain `codex` command or the plain `claude` command, based on each agent's `runtime`. Although Happy Machine resolves and snapshots each state's agent and model, this adapter does not yet pass the resolved model as a CLI flag to either runtime. Effective model, permission, and sandbox behavior therefore come from your local Codex or Claude Code configuration.
+
+For the `claude-code` runtime, Claude Code must already be installed and authenticated with `claude login` (subscription login) in the environment where Orca opens terminals; Happy Machine never injects an API key or other secret. Claude Code will block on an interactive permission prompt on first tool use unless your local Claude Code configuration already permits non-interactive operation (for example, a permission mode set in `.claude/settings.json`) — Happy Machine cannot answer TUI prompts, the same limitation Codex already has via its own sandbox/approval configuration.
+
+The actual binary invoked for each runtime can be overridden with `CODEX_CLI_COMMAND` or `CLAUDE_CODE_CLI_COMMAND`, mirroring `ORCA_CLI_COMMAND`.
 
 ### Build the CLI from source
 

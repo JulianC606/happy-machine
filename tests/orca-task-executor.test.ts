@@ -29,6 +29,7 @@ async function launchFixture(root: string): Promise<TaskLaunch> {
     prompt: "configured prompt",
     allowedOutcomes: ["approved", "needs_revision"],
     model: "model",
+    runtime: "codex",
     timeoutMs: 5_000,
     attemptNumber: 1,
   };
@@ -138,6 +139,19 @@ describe("Orca terminal-only task executor", () => {
     const sent = await readFile(path.join(root, ".fake-prompt"), "utf8");
     expect(sent.startsWith(launch.prompt)).toBe(true);
     expect(sent).toContain(launch.instructions);
+  });
+
+  it("launches the claude command when the agent runtime is claude-code", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "happy-orca-claude-"));
+    const launch = await launchFixture(root);
+    launch.runtime = "claude-code";
+    const executor = new OrcaTaskExecutor(fixture, undefined, noDelay, noDelay);
+
+    await executor.execute(launch, () => Promise.resolve());
+
+    const create = (await calls(root))[0];
+    const command = create[create.indexOf("--command") + 1];
+    expect(command).toBe("claude");
   });
 
   it("never invokes Orca orchestration or terminal wait", async () => {

@@ -13,6 +13,7 @@ export interface AgentDefinition {
   id: string;
   instructions: string;
   model: string;
+  runtime: "codex" | "claude-code";
 }
 
 export type DefinitionArtifactKind =

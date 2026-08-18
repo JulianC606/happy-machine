@@ -23,7 +23,12 @@ function definition(): EffectiveExecutionDefinition {
   };
   const work = (id: string) => ({
     id,
-    agent: { id: `${id}-agent`, instructions: id, model: "model" },
+    agent: {
+      id: `${id}-agent`,
+      instructions: id,
+      model: "model",
+      runtime: "codex" as const,
+    },
     prompt: id,
     policies,
   });

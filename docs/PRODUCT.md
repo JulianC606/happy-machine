@@ -79,8 +79,9 @@ An agent is a project-local identifier associated with:
 
 - A Markdown instruction file.
 - A default model.
+- A runtime: `codex` (default) or `claude-code`, selecting which CLI Orca launches inside its managed terminal for that agent's tasks.
 
-A workflow state or parallel task MAY override the default model. Tools, environment, and executor behavior come from the project and its Orca environment rather than from a global Happy Machine registry.
+A workflow state or parallel task MAY override the default model. There is no per-state or per-task runtime override; runtime is fixed per agent profile. Tools, environment, and executor behavior come from the project and its Orca environment rather than from a global Happy Machine registry.
 
 If an agent should commit source changes, that behavior MUST be declared in its instructions by the project author. Happy Machine itself never creates a commit.
 
@@ -198,6 +199,7 @@ agents:
   writer:
     instructions: agents/writer.md
     model: model-id
+    runtime: claude-code # optional; "codex" | "claude-code"; default: codex
   reviewer:
     instructions: agents/reviewer.md
     model: model-id
@@ -228,6 +230,7 @@ defaults:
 - `agents` MUST contain every agent referenced by a workflow.
 - Each agent MUST declare an existing Markdown `instructions` file.
 - Each agent MUST declare a non-empty default `model`.
+- Each agent MAY declare a `runtime` of exactly `codex` or `claude-code`; it defaults to `codex` when omitted.
 
 ### 7.2 Executor
 
@@ -413,6 +416,7 @@ Validation MUST reject:
 - A missing or unknown initial state.
 - An unknown agent reference.
 - A missing instruction or prompt file.
+- An agent `runtime` value other than `codex` or `claude-code`.
 - Both or neither of `prompt` and `prompt_file` where exactly one is required.
 - A missing, extra, or duplicated parallel outcome.
 - An outcome without exactly one target.

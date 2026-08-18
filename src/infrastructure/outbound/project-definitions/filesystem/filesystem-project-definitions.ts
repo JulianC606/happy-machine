@@ -210,7 +210,11 @@ export class FilesystemProjectDefinitions implements ProjectDefinitions {
     for (const [id, value] of Object.entries(rawAgents)) {
       this.id(id, `agent ID ${id}`);
       const raw = this.map(value, `project.agents.${id}`);
-      this.keys(raw, ["instructions", "model"], `project.agents.${id}`);
+      this.keys(
+        raw,
+        ["instructions", "model", "runtime"],
+        `project.agents.${id}`,
+      );
       const instructions = await this.markdown(
         root,
         raw.instructions,
@@ -225,6 +229,7 @@ export class FilesystemProjectDefinitions implements ProjectDefinitions {
         id,
         instructions,
         model: this.string(raw.model, `project.agents.${id}.model`),
+        runtime: this.runtime(raw.runtime, `project.agents.${id}.runtime`),
       };
     }
     return result;
@@ -665,6 +670,12 @@ export class FilesystemProjectDefinitions implements ProjectDefinitions {
   private id(value: string, label: string): void {
     if (value.trim() === "" || value.startsWith("$"))
       throw new DefinitionError(`${label} is invalid`);
+  }
+  private runtime(value: unknown, label: string): "codex" | "claude-code" {
+    if (value === undefined) return "codex";
+    if (value !== "codex" && value !== "claude-code")
+      throw new DefinitionError(`${label} must be "codex" or "claude-code"`);
+    return value;
   }
   private version(value: unknown, label: string): void {
     this.equal(value, 1, `${label} must be 1`);

@@ -1006,6 +1006,7 @@ export class RecoverWorkflow {
       prompt: work.prompt,
       allowedOutcomes,
       model: work.agent.model,
+      runtime: work.agent.runtime,
       timeoutMs: work.policies.attemptTimeoutMs,
       attemptNumber: attempt.number,
       signal: controlled.signal,

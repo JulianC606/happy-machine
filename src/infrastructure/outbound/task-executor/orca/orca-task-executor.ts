@@ -179,7 +179,7 @@ export class OrcaTaskExecutor implements TaskExecutor {
       "--worktree",
       "current",
       "--command",
-      "codex",
+      this.resolveRuntimeCommand(launch.runtime),
       "--focus",
       "--json",
     ]);
@@ -562,6 +562,16 @@ export class OrcaTaskExecutor implements TaskExecutor {
       executionId: handle,
       terminalHandle: handle,
     };
+  }
+
+  private resolveRuntimeCommand(runtime: TaskLaunch["runtime"]): string {
+    switch (runtime) {
+      case "claude-code":
+        return process.env.CLAUDE_CODE_CLI_COMMAND || "claude";
+      case "codex":
+      default:
+        return process.env.CODEX_CLI_COMMAND || "codex";
+    }
   }
 
   private terminalHandle(references: ExecutorReferences): string | undefined {

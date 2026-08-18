@@ -15,6 +15,7 @@ export interface TaskLaunch {
   prompt: string;
   allowedOutcomes: readonly string[];
   model: string;
+  runtime: "codex" | "claude-code";
   timeoutMs: number;
   attemptNumber: number;
   signal?: AbortSignal;
